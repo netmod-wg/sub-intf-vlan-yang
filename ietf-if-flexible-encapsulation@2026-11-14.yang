@@ -12,7 +12,8 @@ module ietf-if-flexible-encapsulation {
   import iana-if-type {
     prefix ianaift;
     reference
-      "RFC 7224: IANA Interface Type YANG Module";
+      "IANA: iana-if-type YANG Module
+       https://www.iana.org/assignments/iana-if-type";
   }
   import ieee802-dot1q-types {
     prefix dot1q-types;
@@ -51,9 +52,12 @@ module ietf-if-flexible-encapsulation {
      Relating to IETF Documents
      (https://trustee.ietf.org/license-info).
 
-     This version of this YANG module is part of RFC BBBB
-     (https://www.rfc-editor.org/info/rfcBBBB); see the RFC itself
-     for full legal notices.
+     All revisions of IETF and IANA published modules can be found
+     at the YANG Parameters registry group
+     (https://www.iana.org/assignments/yang-parameters).
+
+     This version of this YANG module is part of RFC BBBB; see
+     the RFC itself for full legal notices.
 
      The key words 'MUST', 'MUST NOT', 'REQUIRED', 'SHALL', 'SHALL
      NOT', 'SHOULD', 'SHOULD NOT', 'RECOMMENDED', 'NOT RECOMMENDED',
@@ -65,19 +69,19 @@ module ietf-if-flexible-encapsulation {
     description
       "Initial version of the module";
     reference
-      "RFC BBBB: Sub-interface VLAN YANG Data Models";
+      "RFC BBBB: Sub-interface VLAN YANG Data Model";
   }
 
   feature flexible-rewrites {
     description
-      "This feature indicates that the network element supports
+      "This feature indicates that the device supports
        specifying flexible rewrite operations including tag push
        and pop operations on the L2 frame header.";
   }
 
   feature asymmetric-rewrites {
     description
-      "This feature indicates that the network element supports
+      "This feature indicates that the device supports
        specifying different rewrite operations for the ingress
        rewrite operation and egress rewrite operation.";
   }
@@ -87,11 +91,7 @@ module ietf-if-flexible-encapsulation {
       "Represents a flexible frame classification:
 
        A flexible match is a default, untagged, priority-tagged, or
-       tag-stack match.  The device MUST NOT allow match
-       configurations on different sub-interfaces that give rise to
-       ambiguous classifications of traffic to sub-interfaces.  The
-       precedence rules for resolving non-ambiguous overlapping
-       matches are specified in RFC BBBB.";
+       tag-stack match.";
     choice match-type {
       mandatory true;
       description
@@ -177,11 +177,11 @@ module ietf-if-flexible-encapsulation {
           leaf match-exact-tags {
             type empty;
             description
-              "If set, indicates that all 802.1Q VLAN tags in the
-               Ethernet frame header MUST be explicitly matched,
-               i.e., the EtherType following the matched tags MUST
-               NOT be an 802.1Q tag EtherType.  If unset then any
-               extra 802.1Q VLAN tags are allowed but are not
+              "If set, all 802.1Q VLAN tags in the Ethernet frame
+               header are explicitly matched, i.e., the EtherType
+               following the matched tags therefore must not be an
+               802.1Q tag EtherType.  If unset then any extra 802.1Q
+               VLAN tags are allowed but are not
                considered for classification, or rewrite operations,
                but instead are treated as part of the opaque payload
                of the frame.";
@@ -306,12 +306,18 @@ module ietf-if-flexible-encapsulation {
              directly on the parent interface, if it is associated
              with a forwarding instance, otherwise they are dropped.
 
-             If a frame could be classified to multiple sub-
-             interfaces then they get classified to the sub-interface
-             with the most specific match. For example, matching two
-             VLAN tags in the frame is more specific than matching
-             the outermost VLAN tag, which is more specific than the
-             catch-all 'default' match.";
+             Where supported, ingress encapsulation discards are
+             reported by the 'in-discard-unknown-encaps' counter
+             defined in RFC AAAA.
+
+             The classification precedence rules for overlapping
+             matches are specified in RFC BBBB.  For example,
+             matching two VLAN tags in the frame is more specific
+             than matching the outermost VLAN tag, which is more
+             specific than the catch-all 'default' match.
+
+             Match configurations on sub-interfaces of the same
+             parent must not make frame classification ambiguous.";
           uses flexible-match;
         }
         container rewrite {

@@ -32,7 +32,7 @@
 <?rfc subcompact="no" ?>
 <!-- keep one blank line between list items -->
 <!-- end of list of popular I-D processing instructions -->
-<rfc xmlns:xi="http://www.w3.org/2001/XInclude" category="std" consensus="true" docName="draft-ietf-netmod-sub-intf-vlan-model-19" ipr="trust200902" obsoletes="" updates="" submissionType="IETF" xml:lang="en" tocInclude="true" tocDepth="4" symRefs="true" sortRefs="true" version="3">
+<rfc xmlns:xi="http://www.w3.org/2001/XInclude" category="std" consensus="true" docName="draft-ietf-netmod-sub-intf-vlan-model-20" ipr="trust200902" obsoletes="" updates="" submissionType="IETF" xml:lang="en" tocInclude="true" tocDepth="4" symRefs="true" sortRefs="true" version="3">
   <!-- xml2rfc v2v3 conversion 3.15.0 -->
   <!-- category values: std, bcp, info, exp, and historic
      ipr values: full3667, noModification3667, noDerivatives3667
@@ -42,8 +42,8 @@
     <front>
     <!-- The abbreviated title is used in the page header - it is only necessary if the 
          full title is longer than 39 characters -->
-        <title abbrev="Sub-interface VLAN YANG">Sub-interface VLAN YANG Data Models</title>
-    <seriesInfo name="Internet-Draft" value="draft-ietf-netmod-sub-intf-vlan-model-19"/>
+        <title abbrev="Sub-interface VLAN YANG">Sub-interface VLAN YANG Data Model</title>
+    <seriesInfo name="Internet-Draft" value="draft-ietf-netmod-sub-intf-vlan-model-20"/>
     <!-- add 'role="editor"' below for the editors if appropriate -->
         <!-- Another author who claims to be an editor -->
       <author fullname="Robert Wilton" initials="R.G." role="editor" surname="Wilton">
@@ -79,21 +79,19 @@
          output. If you submit your draft to the RFC Editor, the
          keywords will be used for the search engine. -->
       <abstract>
-      <t>This document defines YANG modules to add support for classifying
-        traffic received on interfaces as Ethernet/VLAN framed packets to
-        sub-interfaces based on the fields available in the Ethernet/VLAN frame
-        headers. These modules allow configuration of Layer 3 (L3) and Layer 2 (L2)
+      <t>This document defines a YANG data model, structured as two YANG
+        modules, for classifying traffic received on interfaces to sub-interfaces
+        based on fields in the Ethernet/VLAN frame headers.
+        These modules allow configuration of Layer 3 (L3) and Layer 2 (L2)
         sub-interfaces (e.g., L2VPN attachment circuits) that can interoperate
         with IETF based forwarding protocols, such as IP and L3VPN services, or
         L2VPN services like Virtual Private Wire Service (VPWS), Virtual Private LAN
         Service (VPLS), and EVPN.  The sub-interfaces also
         interoperate with VLAN tagged traffic originating from an IEEE 802.1Q
         compliant bridge.</t>
-      <t>The model differs from an IEEE 802.1Q bridge model in that the
-        configuration is interface/sub-interface based as opposed to being based
+      <t>This YANG data model differs from the IEEE 802.1Q bridge YANG data
+        model in that the configuration is interface/sub-interface based as opposed to being based
         on membership of an 802.1Q VLAN bridge.</t>
-      <t>The YANG data models in this document conforms to the Network
-	Management Datastore Architecture (NMDA) defined in RFC 8342.</t>
     </abstract>
   </front>
   <middle>
@@ -105,7 +103,7 @@
         support classification of Ethernet/VLAN traffic to sub-interfaces, that
         can have interface based feature and service configuration applied to
         them.</t>
-      <t>The purpose of these models is to allow IETF defined forwarding
+      <t>The purpose of this YANG data model is to allow IETF defined forwarding
         protocols, for example, IPv6 <xref target="RFC8200" format="default"/>, Ethernet Pseudo Wires
         <xref target="RFC4448" format="default"/> and VPLS <xref target="RFC4761" format="default"/> <xref target="RFC4762" format="default"/>, when configured via appropriate YANG data models <xref target="RFC8344" format="default"/>, to
         interoperate with VLAN tagged traffic received from an IEEE 802.1Q
@@ -113,17 +111,20 @@
       <t>In the case of layer 2 Ethernet services, the flexible
         encapsulation module also supports flexible rewriting of the
         VLAN tags contained in the frame header.</t>
+      <t>The device-level VLAN settings defined here can be derived from
+        network-level attachment circuit configuration, such as the
+        encapsulation and tag operations in <xref target="RFC9835"/>.</t>
       <t>For reference, a comparison between the sub-interface based YANG
-        model documented in this draft and an IEEE 802.1Q bridge model is
+        data model defined here and the IEEE 802.1Q bridge YANG data model is
         described in <xref target="comparison" format="default"/>.</t>
       <t>In summary, the YANG modules defined in this internet draft are:
       </t>
       <ul empty="true" spacing="normal">
-        <li>ietf-if-vlan-encapsulation.yang - Defines the model for
-            basic classification of VLAN tagged traffic, normally to
+        <li>ietf-if-vlan-encapsulation - Provides basic
+            classification of VLAN tagged traffic, normally to
             L3 packet forwarding services</li>
-        <li>ietf-if-flexible-encapsulation.yang - Defines the model
-            for flexible classification of Ethernet/VLAN traffic,
+        <li>ietf-if-flexible-encapsulation - Provides flexible
+            classification of Ethernet/VLAN traffic,
             normally to L2 frame forwarding services</li>
       </ul>
       <!--      <section title="Requirements Language">
@@ -186,7 +187,7 @@
 	        <tr>
 	          <td align="left">ianaift</td>
 		  <td align="left">iana-if-type</td>
-		  <td align="left"><xref target="RFC7224"/></td>
+		  <td align="left"><xref target="IANA-IF-TYPE"/></td>
 	        </tr>
 	        <tr>
 	          <td align="left">dot1q-types</td>
@@ -199,24 +200,21 @@
     </section>
     <section numbered="true" toc="default">
       <name>Objectives</name>
-      <t>The primary aim of the YANG modules contained in this draft is to
-       provide the core model that is required to implement VLAN transport
-       services on router based devices that is fully compatible with IEEE
-       802.1Q compliant bridges.</t>
-      <t>A secondary aim is for the modules to be structured in such a way that
-       they can be cleanly extended in the future.</t>
+      <t>The primary aim of this YANG data model is to support VLAN transport
+       services on routers that interoperate with IEEE 802.1Q compliant bridges.</t>
+      <t>A secondary aim is to allow future extensions to the data model.</t>
       <section numbered="true" toc="default">
         <name>Interoperability with IEEE 802.1Q compliant bridges</name>
         <t>The modules defined in this document are designed to fully
          interoperate with IEEE 802.1Q compliant bridges.  In particular, the
-         models are restricted to only matching, adding, or rewriting the 802.1Q
+         data model is restricted to matching, adding, or rewriting the 802.1Q
          VLAN tags in frames in ways that are compatible with IEEE 802.1Q
          compliant bridges.</t>
       </section>
     </section>
     <section numbered="true" toc="default">
-      <name>Interface VLAN Encapsulation Model</name>
-      <t>The Interface VLAN encapsulation model provides appropriate leaves for
+      <name>Interface VLAN Encapsulation</name>
+      <t>The ietf-if-vlan-encapsulation YANG module provides leaves for
        termination of an 802.1Q VLAN tagged segment to a sub-interface (or
        interface) based L3 service, such as IP.  It allows for termination of
        traffic with one or two 802.1Q VLAN tags.</t>
@@ -240,8 +238,8 @@ module: ietf-if-vlan-encapsulation
           ]]></artwork>
     </section>
     <section numbered="true" toc="default">
-      <name>Interface Flexible Encapsulation Model</name>
-      <t>The Interface Flexible Encapsulation model is designed to allow for
+      <name>Interface Flexible Encapsulation</name>
+      <t>The ietf-if-flexible-encapsulation YANG module is designed to allow for
         the flexible provisioning of layer 2 services. It provides the
         capability to classify and demultiplex Ethernet/VLAN frames received on
         an Ethernet trunk interface to sub-interfaces based on the fields
@@ -249,8 +247,8 @@ module: ietf-if-vlan-encapsulation
         provides the capability to selectively modify fields within the layer 2
         frame header before the frame is handed off to the appropriate
         forwarding code for further handling.  The forwarding instance, e.g.,
-        L2VPN, VPLS, etc., is configured using a separate YANG configuration
-        model defined elsewhere.</t>
+        L2VPN, VPLS, etc., is configured using a separate YANG data model
+        defined elsewhere.</t>
       <artwork name="" type="" align="left" alt=""><![CDATA[
 +-----------+------------+-----------+------------+---------+
 |Destination|Source MAC  |S-Tag      |C-Tag       |EtherType|
@@ -259,7 +257,7 @@ module: ietf-if-vlan-encapsulation
 |Payload (46-1500B)                                         |
 +-----------------------------------------------------------+
           ]]></artwork>
-      <t>The model supports a common core set of layer 2 header matches based
+      <t>Flexible encapsulation supports a common core set of layer 2 header matches based
         on the 802.1Q tag type and VLAN Ids contained within the header up to a
         tag stack depth of two tags.  When there are two tags, there is an outer tag
         and a second-tag (inner). </t>
@@ -290,15 +288,17 @@ module: ietf-if-vlan-encapsulation
          Instead, "match-exact-tags" is used to indicate whether the
          classification should be strict in the number of 802.1Q VLAN tags on the
          frame, or allow frames that have additional 802.1Q VLAN tags.  In the
-         case that additional 802.1Q VLAN tags are allowed, then for this model's
-         purposes, the additional tags are treated as part of the opaque payload
+         case that additional 802.1Q VLAN tags are allowed, the additional tags
+         are treated as part of the opaque payload
          of the frame, and have no bearing on any other operations.</t>
-      <t>If other YANG modules augment additional matching capabilities into this
-        model, then they MUST specify how their precedence ordering refines the
+      <t>If other YANG modules augment the ietf-if-flexible-encapsulation
+        YANG module with additional matching capabilities, they MUST specify
+        how their precedence ordering refines the
         classification rules above, and they MUST NOT change the precedence
         ordering for S-VLAN or C-VLAN tag matches defined in this document.</t>
-      <t>The model supports flexible rewrites of the layer 2 frame header for
-        data frames as they are processed on the interface. It defines a set of
+      <t>The ietf-if-flexible-encapsulation YANG module supports flexible
+        rewrites of the layer 2 frame header as data frames are processed on
+        the interface. It defines a set of
         standard tag manipulations that allow for the insertion, removal, or
         rewrite of one or two 802.1Q VLAN tags. The expectation is that tag
         manipulations are generally implemented in a symmetrical fashion between
@@ -307,22 +307,19 @@ module: ietf-if-vlan-encapsulation
         interface then the equivalent reverse manipulation is always performed on
         egress traffic out of the same interface, so that ingress/egress traffic
         on the same interface is always encapsulated on the wire in the same way.  However,
-        the model does also allow for asymmetrical rewrites, which may be required
+        the data model also allows asymmetrical rewrites, which may be required
         to implement some forwarding models (such as E-Tree).</t>
-      <t>The model also allows a flexible encapsulation and rewrite to be
+      <t>The data model also allows a flexible encapsulation and rewrite to be
         configured directly on an Ethernet or Link Aggregation Group (LAG) interface without configuring
-        separate child sub-interfaces.  Ingress frames that do not match the
-        encapsulation MUST be dropped and counted against the "in-discard-unknown-encaps"
-        counter specified in <xref target="I-D.ietf-netmod-intf-ext-yang" format="default"/>.
-        Egress frames MUST conform to the encapsulation. </t>
-      <t>The final aim for the model design is for it to be cleanly extensible
-        to add in additional match and rewrite criteria of the layer 2 header,
+        separate child sub-interfaces.  Egress frames MUST conform to the encapsulation.</t>
+      <t>The YANG data model is designed to allow extensions that add match
+        and rewrite criteria for the layer 2 header,
         such as matching on the source or destination Media Access Control (MAC)
         address, Priority Code Point (PCP), or Drop Eligibility Indicator (DEI)
         fields in the 802.1Q tags, or the EtherType of the frame payload.
         Rewrites can also be extended to allow for modification of other fields
         within the layer 2 frame header.</t>
-      <t>In summary, the model provides a binding that defines how services are
+      <t>In summary, the data model provides a binding that defines how services are
          bound to an interface or sub-interface providing a mechanism to pass
          traffic to/from interface/sub-interface to a service. </t>
       <t>A short example of configuring 802.1Q VLAN sub-interfaces with L2VPN
@@ -400,9 +397,9 @@ module: ietf-if-flexible-encapsulation
     <section numbered="true" toc="default">
       <name>VLAN Encapsulation YANG Module</name>
       <t>This YANG module augments the 'encapsulation' container
-       defined in <xref target="I-D.ietf-netmod-intf-ext-yang" format="default">ietf-if-extensions.yang</xref>.
+       defined in the <xref target="I-D.ietf-netmod-intf-ext-yang" format="default">ietf-if-extensions</xref> YANG module.
        It also contains references to <xref target="RFC8343" format="default"/>,
-       <xref target="RFC7224" format="default"/>, and <xref target="IEEE_802.1Q_2022" format="default"/>.</t>
+       <xref target="IANA-IF-TYPE" format="default"/>, and <xref target="IEEE_802.1Q_2022" format="default"/>.</t>
       <sourcecode name="ietf-if-vlan-encapsulation@2026-11-02.yang" type="yang" markers="true"><![CDATA[
 module ietf-if-vlan-encapsulation {
   yang-version 1.1;
@@ -417,7 +414,8 @@ module ietf-if-vlan-encapsulation {
   import iana-if-type {
     prefix ianaift;
     reference
-      "RFC 7224: IANA Interface Type YANG Module";
+      "IANA: iana-if-type YANG Module
+       https://www.iana.org/assignments/iana-if-type";
   }
   import ieee802-dot1q-types {
     prefix dot1q-types;
@@ -456,9 +454,12 @@ module ietf-if-vlan-encapsulation {
      Relating to IETF Documents
      (https://trustee.ietf.org/license-info).
 
-     This version of this YANG module is part of RFC BBBB
-     (https://www.rfc-editor.org/info/rfcBBBB); see the RFC itself
-     for full legal notices.
+     All revisions of IETF and IANA published modules can be found
+     at the YANG Parameters registry group
+     (https://www.iana.org/assignments/yang-parameters).
+
+     This version of this YANG module is part of RFC BBBB; see
+     the RFC itself for full legal notices.
 
      The key words 'MUST', 'MUST NOT', 'REQUIRED', 'SHALL', 'SHALL
      NOT', 'SHOULD', 'SHOULD NOT', 'RECOMMENDED', 'NOT RECOMMENDED',
@@ -470,7 +471,7 @@ module ietf-if-vlan-encapsulation {
     description
       "Initial version of the module";
     reference
-      "RFC BBBB: Sub-interface VLAN YANG Data Models";
+      "RFC BBBB: Sub-interface VLAN YANG Data Model";
   }
 
   augment "/if:interfaces/if:interface/if-ext:encapsulation/"
@@ -500,7 +501,11 @@ module ietf-if-vlan-encapsulation {
 
            Frames that do not match any sub-interface are processed
            directly on the parent interface, if it is associated with
-           a forwarding instance, otherwise they are dropped.";
+           a forwarding instance, otherwise they are dropped.
+
+           Where supported, ingress encapsulation discards are
+           reported by the 'in-discard-unknown-encaps' counter
+           defined in RFC AAAA.";
         container outer-tag {
           must 'tag-type = "dot1q-types:s-vlan" or '
              + 'tag-type = "dot1q-types:c-vlan"' {
@@ -526,7 +531,7 @@ module ietf-if-vlan-encapsulation {
                C-VLAN tag type.";
             description
               "For IEEE 802.1Q interoperability, when matching two
-               802.1Q VLAN tags, it is REQUIRED that the outermost
+               802.1Q VLAN tags, it is required that the outermost
                tag exists and is an S-VLAN, and the second tag is a
                C-VLAN.";
           }
@@ -545,10 +550,10 @@ module ietf-if-vlan-encapsulation {
     <section numbered="true" toc="default">
       <name>Flexible Encapsulation YANG Module</name>
       <t>This YANG module augments the 'encapsulation' container
-       defined in <xref target="I-D.ietf-netmod-intf-ext-yang" format="default">ietf-if-extensions.yang</xref>.
+       defined in the <xref target="I-D.ietf-netmod-intf-ext-yang" format="default">ietf-if-extensions</xref> YANG module.
        This YANG module also augments the 'interface' list entry
        defined in <xref target="RFC8343" format="default"/>.  It also contains
-       references to <xref target="RFC7224" format="default"/>, and <xref target="IEEE_802.1Q_2022" format="default"/>.</t>
+       references to <xref target="IANA-IF-TYPE" format="default"/> and <xref target="IEEE_802.1Q_2022" format="default"/>.</t>
       <sourcecode name="ietf-if-flexible-encapsulation@2026-11-14.yang" type="yang" markers="true"><![CDATA[
 module ietf-if-flexible-encapsulation {
   yang-version 1.1;
@@ -564,7 +569,8 @@ module ietf-if-flexible-encapsulation {
   import iana-if-type {
     prefix ianaift;
     reference
-      "RFC 7224: IANA Interface Type YANG Module";
+      "IANA: iana-if-type YANG Module
+       https://www.iana.org/assignments/iana-if-type";
   }
   import ieee802-dot1q-types {
     prefix dot1q-types;
@@ -603,9 +609,12 @@ module ietf-if-flexible-encapsulation {
      Relating to IETF Documents
      (https://trustee.ietf.org/license-info).
 
-     This version of this YANG module is part of RFC BBBB
-     (https://www.rfc-editor.org/info/rfcBBBB); see the RFC itself
-     for full legal notices.
+     All revisions of IETF and IANA published modules can be found
+     at the YANG Parameters registry group
+     (https://www.iana.org/assignments/yang-parameters).
+
+     This version of this YANG module is part of RFC BBBB; see
+     the RFC itself for full legal notices.
 
      The key words 'MUST', 'MUST NOT', 'REQUIRED', 'SHALL', 'SHALL
      NOT', 'SHOULD', 'SHOULD NOT', 'RECOMMENDED', 'NOT RECOMMENDED',
@@ -617,19 +626,19 @@ module ietf-if-flexible-encapsulation {
     description
       "Initial version of the module";
     reference
-      "RFC BBBB: Sub-interface VLAN YANG Data Models";
+      "RFC BBBB: Sub-interface VLAN YANG Data Model";
   }
 
   feature flexible-rewrites {
     description
-      "This feature indicates that the network element supports
+      "This feature indicates that the device supports
        specifying flexible rewrite operations including tag push
        and pop operations on the L2 frame header.";
   }
 
   feature asymmetric-rewrites {
     description
-      "This feature indicates that the network element supports
+      "This feature indicates that the device supports
        specifying different rewrite operations for the ingress
        rewrite operation and egress rewrite operation.";
   }
@@ -639,11 +648,7 @@ module ietf-if-flexible-encapsulation {
       "Represents a flexible frame classification:
 
        A flexible match is a default, untagged, priority-tagged, or
-       tag-stack match.  The device MUST NOT allow match
-       configurations on different sub-interfaces that give rise to
-       ambiguous classifications of traffic to sub-interfaces.  The
-       precedence rules for resolving non-ambiguous overlapping
-       matches are specified in RFC BBBB.";
+       tag-stack match.";
     choice match-type {
       mandatory true;
       description
@@ -729,11 +734,11 @@ module ietf-if-flexible-encapsulation {
           leaf match-exact-tags {
             type empty;
             description
-              "If set, indicates that all 802.1Q VLAN tags in the
-               Ethernet frame header MUST be explicitly matched,
-               i.e., the EtherType following the matched tags MUST
-               NOT be an 802.1Q tag EtherType.  If unset then any
-               extra 802.1Q VLAN tags are allowed but are not
+              "If set, all 802.1Q VLAN tags in the Ethernet frame
+               header are explicitly matched, i.e., the EtherType
+               following the matched tags therefore must not be an
+               802.1Q tag EtherType.  If unset then any extra 802.1Q
+               VLAN tags are allowed but are not
                considered for classification, or rewrite operations,
                but instead are treated as part of the opaque payload
                of the frame.";
@@ -858,12 +863,18 @@ module ietf-if-flexible-encapsulation {
              directly on the parent interface, if it is associated
              with a forwarding instance, otherwise they are dropped.
 
-             If a frame could be classified to multiple sub-
-             interfaces then they get classified to the sub-interface
-             with the most specific match. For example, matching two
-             VLAN tags in the frame is more specific than matching
-             the outermost VLAN tag, which is more specific than the
-             catch-all 'default' match.";
+             Where supported, ingress encapsulation discards are
+             reported by the 'in-discard-unknown-encaps' counter
+             defined in RFC AAAA.
+
+             The classification precedence rules for overlapping
+             matches are specified in RFC BBBB.  For example,
+             matching two VLAN tags in the frame is more specific
+             than matching the outermost VLAN tag, which is more
+             specific than the catch-all 'default' match.
+
+             Match configurations on sub-interfaces of the same
+             parent must not make frame classification ambiguous.";
           uses flexible-match;
         }
         container rewrite {
@@ -1175,37 +1186,39 @@ module ietf-if-flexible-encapsulation {
     </section>
     <section anchor="IANA" numbered="true" toc="default">
       <name>IANA Considerations</name>
-      <section anchor="yang-module-registrations" numbered="true" toc="default">
-        <name>YANG Module Registrations</name>
-        <t>The following YANG modules are requested to be registered in the IANA
-          "YANG Module Names" <xref target="RFC6020" format="default"/> registry:</t>
-        <t>The ietf-if-vlan-encapsulation module:</t>
-        <ul empty="true" spacing="normal">
-          <li>Name: ietf-if-vlan-encapsulation</li>
-          <li>XML Namespace: urn:ietf:params:xml:ns:yang:ietf-if-vlan-encapsulation</li>
-          <li>Prefix: if-vlan</li>
-          <li>Reference: RFCXXXX</li>
-        </ul>
-        <t>The ietf-if-flexible-encapsulation module:</t>
-        <ul empty="true" spacing="normal">
-          <li>Name: ietf-if-flexible-encapsulation</li>
-          <li>XML Namespace: urn:ietf:params:xml:ns:yang:ietf-if-flexible-encapsulation</li>
-          <li>Prefix: if-flex</li>
-          <li>Reference: RFCXXXX</li>
-        </ul>
-        <t>This document registers two URIs in the "IETF XML Registry" <xref target="RFC3688" format="default"/>.  Following the format in RFC 3688, the following
-        registrations have been made.
-
-        </t>
+      <section numbered="true" toc="default">
+        <name>XML Namespace Registrations</name>
+        <t>IANA is requested to register the following two URIs in the "ns"
+          registry within the "IETF XML Registry" group <xref target="RFC3688"/>:</t>
         <ul empty="true" spacing="normal">
           <li>URI: urn:ietf:params:xml:ns:yang:ietf-if-vlan-encapsulation</li>
-          <li>Registrant Contact: The IESG.</li>
-          <li>XML: N/A, the requested URI is an XML namespace.</li>
+          <li>Registrant Contact: The IESG</li>
+          <li>XML: N/A; the requested URI is an XML namespace.</li>
         </ul>
         <ul empty="true" spacing="normal">
           <li>URI: urn:ietf:params:xml:ns:yang:ietf-if-flexible-encapsulation</li>
-          <li>Registrant Contact: The IESG.</li>
-          <li>XML: N/A, the requested URI is an XML namespace.</li>
+          <li>Registrant Contact: The IESG</li>
+          <li>XML: N/A; the requested URI is an XML namespace.</li>
+        </ul>
+      </section>
+      <section anchor="yang-module-registrations" numbered="true" toc="default">
+        <name>YANG Module Registrations</name>
+        <t>IANA is requested to register the following YANG modules in the "YANG
+          Module Names" registry <xref target="RFC6020"/> within the "YANG
+          Parameters" registry group:</t>
+        <ul empty="true" spacing="normal">
+          <li>Name: ietf-if-vlan-encapsulation</li>
+          <li>Maintained by IANA? N</li>
+          <li>Namespace: urn:ietf:params:xml:ns:yang:ietf-if-vlan-encapsulation</li>
+          <li>Prefix: if-vlan</li>
+          <li>Reference: RFC BBBB</li>
+        </ul>
+        <ul empty="true" spacing="normal">
+          <li>Name: ietf-if-flexible-encapsulation</li>
+          <li>Maintained by IANA? N</li>
+          <li>Namespace: urn:ietf:params:xml:ns:yang:ietf-if-flexible-encapsulation</li>
+          <li>Prefix: if-flex</li>
+          <li>Reference: RFC BBBB</li>
         </ul>
       </section>
     </section>
@@ -1220,8 +1233,8 @@ module ietf-if-flexible-encapsulation {
         internal implementation. Operators and management systems need to
         account for the features and configuration combinations supported by
         each device.</t>
-      <t>Devices may implement the sub-interface based model, the IEEE 802.1Q
-        bridge model, or both, depending on their deployment requirements.
+      <t>Devices may implement the sub-interface based YANG data model, the IEEE
+        802.1Q bridge YANG data model, or both, depending on their deployment requirements.
         If both models are implemented on the same device, they can be used
         at the same time, for example, on different physical or Link
         Aggregation Group (LAG) interfaces. It may be possible to use both
@@ -1286,7 +1299,12 @@ module ietf-if-flexible-encapsulation {
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.2119.xml"/>
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.3688.xml"/>
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.6020.xml"/>
-	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.7224.xml"/>
+        <reference anchor="IANA-IF-TYPE" target="https://www.iana.org/assignments/iana-if-type">
+          <front>
+            <title>iana-if-type YANG Module</title>
+            <author><organization>IANA</organization></author>
+          </front>
+        </reference>
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.7950.xml"/>
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.8174.xml"/>
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.8341.xml"/>
@@ -1305,22 +1323,23 @@ module ietf-if-flexible-encapsulation {
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.8040.xml"/>
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.8200.xml"/>
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.8340.xml"/>
+	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.9835.xml"/>
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.9846.xml"/>
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.9000.xml"/>
       </references>
     </references>
     <section anchor="comparison" numbered="true" toc="default">
-      <name>Comparison with the IEEE 802.1Q Configuration Model</name>
-      <t>In addition to the sub-interface based YANG model proposed here,
-          the IEEE 802.1Q working group has developed a YANG model for the
+      <name>Comparison with the IEEE 802.1Q Bridge YANG Data Model</name>
+      <t>In addition to the sub-interface based YANG data model defined here,
+          the IEEE 802.1Q working group has developed a YANG data model for the
           configuration of 802.1Q VLANs.  This raises the valid question as to
           whether the models overlap and whether it is necessary or beneficial
           to have two different models for superficially similar constructs.
           This section aims to answer that question by summarizing and comparing
           the two models.</t>
       <section numbered="true" toc="default">
-        <name>Sub-interface based configuration model overview</name>
-        <t>The key features of the sub-interface based configuration model
+        <name>Sub-interface Based YANG Data Model Overview</name>
+        <t>The key features of the sub-interface based YANG data model
             can be summarized as:
         </t>
         <ul spacing="normal">
@@ -1333,13 +1352,13 @@ module ietf-if-flexible-encapsulation {
 	      often based on VLAN Ids contained in the frame, but the model is
 	      extensible to other arbitrary fields in the frame header.</li>
           <li>Sub-interfaces are just a type of if:interface and hence
-	      support any feature configuration YANG models that can be applied
+	      support any YANG data models for feature configuration that can be applied
 	      generally to interfaces. For example, QoS or Access Control List (ACL)
 	      models that
 	      reference if:interface can be applied to the sub-interfaces, or
 	      the sub-interface can be used as an Access Circuit in L2VPN or
 	      L3VPN models that reference if:interface.</li>
-          <li>In the sub-interface based configuration model, the
+          <li>In the sub-interface based YANG data model, the
 	      classification of traffic arriving on an interface to a given
 	      sub-interface, based on fields in the layer 2 header, is
 	      completely independent of how the traffic is forwarded. The
@@ -1356,8 +1375,8 @@ module ietf-if-flexible-encapsulation {
         </ul>
       </section>
       <section numbered="true" toc="default">
-        <name>IEEE 802.1Q Bridge Configuration Model Overview</name>
-        <t>The key features of the IEEE 802.1Q bridge configuration model
+        <name>IEEE 802.1Q Bridge YANG Data Model Overview</name>
+        <t>The key features of the IEEE 802.1Q bridge YANG data model
             can be summarized as:
         </t>
         <ul spacing="normal">
@@ -1380,7 +1399,7 @@ module ietf-if-flexible-encapsulation {
       <section numbered="true" toc="default">
         <name>Possible Overlap Between the Two Models</name>
         <t>Both models can be used for configuring similar basic layer 2
-            forwarding topologies. The 802.1Q bridge configuration model is
+            forwarding topologies. The 802.1Q bridge data model is
             optimized for configuring Virtual LANs that span across enterprises
             and data centers.</t>
         <t>The sub-interface model can also be used for configuring

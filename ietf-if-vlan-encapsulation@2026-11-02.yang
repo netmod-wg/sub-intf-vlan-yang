@@ -11,7 +11,8 @@ module ietf-if-vlan-encapsulation {
   import iana-if-type {
     prefix ianaift;
     reference
-      "RFC 7224: IANA Interface Type YANG Module";
+      "IANA: iana-if-type YANG Module
+       https://www.iana.org/assignments/iana-if-type";
   }
   import ieee802-dot1q-types {
     prefix dot1q-types;
@@ -50,9 +51,12 @@ module ietf-if-vlan-encapsulation {
      Relating to IETF Documents
      (https://trustee.ietf.org/license-info).
 
-     This version of this YANG module is part of RFC BBBB
-     (https://www.rfc-editor.org/info/rfcBBBB); see the RFC itself
-     for full legal notices.
+     All revisions of IETF and IANA published modules can be found
+     at the YANG Parameters registry group
+     (https://www.iana.org/assignments/yang-parameters).
+
+     This version of this YANG module is part of RFC BBBB; see
+     the RFC itself for full legal notices.
 
      The key words 'MUST', 'MUST NOT', 'REQUIRED', 'SHALL', 'SHALL
      NOT', 'SHOULD', 'SHOULD NOT', 'RECOMMENDED', 'NOT RECOMMENDED',
@@ -64,7 +68,7 @@ module ietf-if-vlan-encapsulation {
     description
       "Initial version of the module";
     reference
-      "RFC BBBB: Sub-interface VLAN YANG Data Models";
+      "RFC BBBB: Sub-interface VLAN YANG Data Model";
   }
 
   augment "/if:interfaces/if:interface/if-ext:encapsulation/"
@@ -94,7 +98,11 @@ module ietf-if-vlan-encapsulation {
 
            Frames that do not match any sub-interface are processed
            directly on the parent interface, if it is associated with
-           a forwarding instance, otherwise they are dropped.";
+           a forwarding instance, otherwise they are dropped.
+
+           Where supported, ingress encapsulation discards are
+           reported by the 'in-discard-unknown-encaps' counter
+           defined in RFC AAAA.";
         container outer-tag {
           must 'tag-type = "dot1q-types:s-vlan" or '
              + 'tag-type = "dot1q-types:c-vlan"' {
@@ -120,7 +128,7 @@ module ietf-if-vlan-encapsulation {
                C-VLAN tag type.";
             description
               "For IEEE 802.1Q interoperability, when matching two
-               802.1Q VLAN tags, it is REQUIRED that the outermost
+               802.1Q VLAN tags, it is required that the outermost
                tag exists and is an S-VLAN, and the second tag is a
                C-VLAN.";
           }
