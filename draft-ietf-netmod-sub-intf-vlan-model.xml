@@ -352,16 +352,24 @@ module: ietf-if-vlan-encapsulation
           tag range match.</li>
         <li>A single explicit tag match or tag range match (which matches the
         outermost tag).</li>
+        <li>A two-tag match with both VLAN identifiers set to "any".</li>
+        <li>A match on the outer tag only, with its VLAN identifier set to
+          "any".</li>
         <li>Priority tagged.</li>
         <li>Untagged.</li>
         <li>Default.</li>
       </ol>
-      <t>The device MUST NOT allow match configurations at the same level of
-        this ordering that can match the same frame, including overlapping
-        two-tag or tag-range matches, or one sub-interface matching an outer tag
-        or tag range with a second tag match of "any" and another sub-interface
-        matching an outer tag match of "any" with the same second tag or tag
-        range.</t>
+      <t>A device MUST NOT accept two match configurations at the same
+        precedence level on different sub-interfaces of the same parent if
+        both configurations can match the same frame.</t>
+      <t>For example, suppose one sub-interface matches outer S-VLAN 100 with
+        any second C-VLAN, and another matches any outer S-VLAN with second
+        C-VLAN 200. Both rules have the same precedence and match a frame with
+        outer S-VLAN 100 and second C-VLAN 200. The device therefore rejects
+        that combination.</t>
+      <t>When a server rejects a configuration for this reason, it is helpful
+        for the error message to identify the conflicting sub-interfaces and
+        explain which match criteria overlap.</t>
       <t>The "match-exact-tags" leaf does not affect this precedence ordering.
          Instead, "match-exact-tags" is used to indicate whether the
          classification should be strict in the number of 802.1Q VLAN tags on the
@@ -386,7 +394,8 @@ module: ietf-if-vlan-encapsulation
         egress traffic out of the same interface, so that ingress/egress traffic
         on the same interface is always encapsulated on the wire in the same way.  However,
         the data model also allows asymmetrical rewrites, which may be required
-        to implement some forwarding models (such as E-Tree).</t>
+        to implement some forwarding models (such as E-Tree
+        <xref target="RFC7387"/>).</t>
       <t>The data model also allows a flexible encapsulation and rewrite to be
         configured directly on an Ethernet or Link Aggregation Group (LAG) interface without configuring
         separate child sub-interfaces.</t>
@@ -438,7 +447,7 @@ module: ietf-if-flexible-encapsulation
           |  +--rw (direction)?
           |     +--:(symmetrical)
           |     |  +--rw symmetrical
-          |     |     +--rw dot1q-tag-rewrite {dot1q-tag-rewrites}?
+          |     |     +--rw dot1q-tag-rewrite
           |     |        +--rw pop-tags?    uint8
           |     |        +--rw push-tags!
           |     |           +--rw outer-tag
@@ -449,7 +458,7 @@ module: ietf-if-flexible-encapsulation
           |     |              +--rw vlan-id     vlanid
           |     +--:(asymmetrical) {asymmetric-rewrites}?
           |        +--rw ingress
-          |        |  +--rw dot1q-tag-rewrite {dot1q-tag-rewrites}?
+          |        |  +--rw dot1q-tag-rewrite
           |        |     +--rw pop-tags?    uint8
           |        |     +--rw push-tags!
           |        |        +--rw outer-tag
@@ -459,7 +468,7 @@ module: ietf-if-flexible-encapsulation
           |        |           +--rw tag-type    dot1q-tag-type
           |        |           +--rw vlan-id     vlanid
           |        +--rw egress
-          |           +--rw dot1q-tag-rewrite {dot1q-tag-rewrites}?
+          |           +--rw dot1q-tag-rewrite
           |              +--rw pop-tags?    uint8
           |              +--rw push-tags!
           |                 +--rw outer-tag
@@ -1021,35 +1030,33 @@ module ietf-if-flexible-encapsulation {
           }
         }
         container local-traffic-default-encaps {
+          when "../match/dot1q-vlan-tagged";
           presence "A local traffic default encapsulation has been
                     specified.";
           description
-            "Specifies the 802.1Q VLAN tags to use by default for
-             locally sourced traffic from the interface.
+            "Specifies the default on-wire 802.1Q VLAN tags for
+             locally sourced frames.
 
-             Used for encapsulations that match a range of VLANs (or
-             'any'), where the source VLAN Ids are otherwise
-             ambiguous.
+             This is useful when the encapsulation matches a VLAN
+             range or 'any', and the source VLAN IDs are ambiguous.
 
-             The default encapsulation can only be specified for
-             802.1Q VLAN tags that are matched by the encapsulation.
-             I.e., they cannot be specified for 802.1Q VLAN tags
-             that may be present in the frames but are not matched
-             by the encapsulation.
-             
-             If not explicitly specified, the default VLAN identifier
-             for each matched tag is the lowest identifier in its
-             configured list or ranges.  For a two-tag match, this
-             rule applies independently to each tag.
+             For each configured default tag, the tag type and VLAN ID
+             must satisfy the encapsulation match for that position.
 
-             No default can be inferred for a tag matched as 'any',
-             because the match does not identify which VLAN
-             identifiers are valid for locally sourced traffic.  If
-             either tag lacks a default, locally sourced traffic
-             requires further indication of the VLAN identifier to
-             use (e.g., when replying to a frame received on a
-             particular VLAN).
-             ";
+             If no default is configured for a tag, use the lowest
+             VLAN ID in its matched list or range.  For a two-tag
+             match, apply this rule independently to each tag.
+             A tag matched as 'any' has no inferred default.
+
+             If a matched tag lacks a default, locally sourced
+             traffic requires another way to determine its VLAN ID,
+             such as when replying to a frame received on a
+             particular VLAN.
+
+             On egress, frames using this encapsulation are logically
+             sourced after any tag rewrite operation.  On ingress,
+             frames injected with this encapsulation undergo the same
+             tag rewriting as received frames.";
           container outer-tag {
             must 'tag-type = "dot1q-types:s-vlan" or '
                + 'tag-type = "dot1q-types:c-vlan"' {
@@ -1403,6 +1410,7 @@ module ietf-if-flexible-encapsulation {
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.4761.xml"/>
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.4762.xml"/>
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.6241.xml"/>
+	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.7387.xml"/>
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.8040.xml"/>
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.8200.xml"/>
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.8340.xml"/>

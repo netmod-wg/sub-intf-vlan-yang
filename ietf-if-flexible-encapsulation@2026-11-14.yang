@@ -381,35 +381,33 @@ module ietf-if-flexible-encapsulation {
           }
         }
         container local-traffic-default-encaps {
+          when "../match/dot1q-vlan-tagged";
           presence "A local traffic default encapsulation has been
                     specified.";
           description
-            "Specifies the 802.1Q VLAN tags to use by default for
-             locally sourced traffic from the interface.
+            "Specifies the default on-wire 802.1Q VLAN tags for
+             locally sourced frames.
 
-             Used for encapsulations that match a range of VLANs (or
-             'any'), where the source VLAN Ids are otherwise
-             ambiguous.
+             This is useful when the encapsulation matches a VLAN
+             range or 'any', and the source VLAN IDs are ambiguous.
 
-             The default encapsulation can only be specified for
-             802.1Q VLAN tags that are matched by the encapsulation.
-             I.e., they cannot be specified for 802.1Q VLAN tags
-             that may be present in the frames but are not matched
-             by the encapsulation.
-             
-             If not explicitly specified, the default VLAN identifier
-             for each matched tag is the lowest identifier in its
-             configured list or ranges.  For a two-tag match, this
-             rule applies independently to each tag.
+             For each configured default tag, the tag type and VLAN ID
+             must satisfy the encapsulation match for that position.
 
-             No default can be inferred for a tag matched as 'any',
-             because the match does not identify which VLAN
-             identifiers are valid for locally sourced traffic.  If
-             either tag lacks a default, locally sourced traffic
-             requires further indication of the VLAN identifier to
-             use (e.g., when replying to a frame received on a
-             particular VLAN).
-             ";
+             If no default is configured for a tag, use the lowest
+             VLAN ID in its matched list or range.  For a two-tag
+             match, apply this rule independently to each tag.
+             A tag matched as 'any' has no inferred default.
+
+             If a matched tag lacks a default, locally sourced
+             traffic requires another way to determine its VLAN ID,
+             such as when replying to a frame received on a
+             particular VLAN.
+
+             On egress, frames using this encapsulation are logically
+             sourced after any tag rewrite operation.  On ingress,
+             frames injected with this encapsulation undergo the same
+             tag rewriting as received frames.";
           container outer-tag {
             must 'tag-type = "dot1q-types:s-vlan" or '
                + 'tag-type = "dot1q-types:c-vlan"' {
