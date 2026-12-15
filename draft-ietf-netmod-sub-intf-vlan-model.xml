@@ -249,18 +249,96 @@ module: ietf-if-vlan-encapsulation
         forwarding code for further handling.  The forwarding instance, e.g.,
         L2VPN, VPLS, etc., is configured using a separate YANG data model
         defined elsewhere.</t>
-      <artwork name="" type="" align="left" alt=""><![CDATA[
-+-----------+------------+-----------+------------+---------+
-|Destination|Source MAC  |S-Tag      |C-Tag       |EtherType|
-|MAC (6B)   |Address (6B)|- Outer Tag|- Second Tag|or Length|
-+-----------+------------+-----------+------------+---------+
-|Payload (46-1500B)                                         |
-+-----------------------------------------------------------+
+      <t><xref target="frame-single-tag"/> and <xref target="frame-two-tags"/>
+        show the fields of Ethernet frames with one and two IEEE 802.1Q VLAN
+        tags, respectively. In both cases, the tags follow the source MAC
+        address and precede the EtherType or Length field. Each tag contains a
+        two-byte (2 B) Tag Protocol Identifier (TPID) and a two-byte Tag Control
+        Information (TCI) field, which includes the VLAN identifier. The frame check
+        sequence (FCS) follows the payload. In the two-tag case shown, the
+        S-tag is the outer tag and the C-tag is the inner tag.</t>
+      <figure anchor="frame-single-tag">
+        <name>Ethernet Frame with a Single VLAN Tag</name>
+        <artset>
+          <artwork type="svg" align="left" alt="Destination MAC, source MAC, VLAN tag, Type/Length, payload, and FCS">
+            <svg xmlns="http://www.w3.org/2000/svg" version="1.2"
+              baseProfile="tiny" viewBox="0 0 615 62">
+              <title>Ethernet Frame with a Single VLAN Tag</title>
+              <desc>Destination MAC, source MAC, VLAN tag, Type/Length, payload, and FCS. Field sizes are shown in bytes.</desc>
+              <rect x="2" y="2" width="611" height="58"
+                fill="white" stroke="black"/>
+              <path d="M126 2v58 M232 2v58 M317 2v58 M420 2v58 M555 2v58" fill="none" stroke="black"/>
+              <g fill="black" font-family="sans-serif" font-size="15"
+                text-anchor="middle">
+                <text x="64" y="25">Destination MAC</text>
+                <text x="64" y="47">(6 B)</text>
+                <text x="179" y="25">Source MAC</text>
+                <text x="179" y="47">(6 B)</text>
+                <text x="274.5" y="25">VLAN Tag</text>
+                <text x="274.5" y="47">(4 B)</text>
+                <text x="368.5" y="25">Type/Length</text>
+                <text x="368.5" y="47">(2 B)</text>
+                <text x="487.5" y="25">Payload</text>
+                <text x="487.5" y="47">(variable-sized)</text>
+                <text x="584" y="25">FCS</text>
+                <text x="584" y="47">(4 B)</text>
+              </g>
+            </svg>
+          </artwork>
+          <artwork type="ascii-art" align="left"
+            alt="Destination MAC, source MAC, VLAN tag, Type/Length, payload, and FCS"><![CDATA[
++-------+-------+-------+--------+------------------+-------+
+| Dst   | Src   | VLAN  | Type/  | Payload          | FCS   |
+| MAC   | MAC   | tag   | Length |                  |       |
+| (6 B) | (6 B) | (4 B) | (2 B)  | (variable-sized) | (4 B) |
++-------+-------+-------+--------+------------------+-------+
           ]]></artwork>
-      <t>Flexible encapsulation supports a common core set of layer 2 header matches based
-        on the 802.1Q tag type and VLAN Ids contained within the header up to a
-        tag stack depth of two tags.  When there are two tags, there is an outer tag
-        and a second-tag (inner). </t>
+        </artset>
+      </figure>
+      <figure anchor="frame-two-tags">
+        <name>Ethernet Frame with an Outer S-Tag and an Inner C-Tag</name>
+        <artset>
+          <artwork type="svg" align="left" alt="Destination MAC, source MAC, outer S-tag, inner C-tag, Type/Length, payload, and FCS">
+            <svg xmlns="http://www.w3.org/2000/svg" version="1.2"
+              baseProfile="tiny" viewBox="0 0 662 62">
+              <title>Ethernet Frame with an Outer S-Tag and an Inner C-Tag</title>
+              <desc>Destination MAC, source MAC, outer S-tag, inner C-tag, Type/Length, payload, and FCS. Field sizes are shown in bytes.</desc>
+              <rect x="2" y="2" width="658" height="58"
+                fill="white" stroke="black"/>
+              <path d="M126 2v58 M232 2v58 M298 2v58 M364 2v58 M467 2v58 M602 2v58" fill="none" stroke="black"/>
+              <g fill="black" font-family="sans-serif" font-size="15"
+                text-anchor="middle">
+                <text x="64" y="25">Destination MAC</text>
+                <text x="64" y="47">(6 B)</text>
+                <text x="179" y="25">Source MAC</text>
+                <text x="179" y="47">(6 B)</text>
+                <text x="265" y="25">S-Tag</text>
+                <text x="265" y="47">(4 B)</text>
+                <text x="331" y="25">C-Tag</text>
+                <text x="331" y="47">(4 B)</text>
+                <text x="415.5" y="25">Type/Length</text>
+                <text x="415.5" y="47">(2 B)</text>
+                <text x="534.5" y="25">Payload</text>
+                <text x="534.5" y="47">(variable-sized)</text>
+                <text x="631" y="25">FCS</text>
+                <text x="631" y="47">(4 B)</text>
+              </g>
+            </svg>
+          </artwork>
+          <artwork type="ascii-art" align="left"
+            alt="Destination MAC, source MAC, outer S-tag, inner C-tag, Type/Length, payload, and FCS"><![CDATA[
++-------+-------+-------+-------+--------+------------------+-------+
+| Dst   | Src   | S-Tag | C-Tag | Type/  | Payload          | FCS   |
+| MAC   | MAC   |       |       | Length |                  |       |
+| (6 B) | (6 B) | (4 B) | (4 B) | (2 B)  | (variable-sized) | (4 B) |
++-------+-------+-------+-------+--------+------------------+-------+
+          ]]></artwork>
+        </artset>
+      </figure>
+      <t>Flexible encapsulation supports matching the 802.1Q tag type and VLAN
+        identifier of up to two tags. The <tt>outer-tag</tt> node refers to the
+        first (outermost) VLAN tag. If a second tag is present, the
+        <tt>second-tag</tt> node refers to the tag immediately following it.</t>
       <t>For flexible matching, the device MUST NOT allow match configurations
         on different sub-interfaces that give rise to ambiguous classification of
         ingress traffic to different sub-interfaces.  Where more than one
@@ -269,8 +347,8 @@ module: ietf-if-vlan-encapsulation
         specific:</t>
       <ol spacing="normal" type="1">
         <li>Two explicit tag matches or tag range matches.</li>
-        <li>An explicit outer tag or tag range match with an inner tag match of
-          "any", or an outer tag match of "any" with an explicit inner tag or
+        <li>An explicit outer tag or tag range match with a second tag match of
+          "any", or an outer tag match of "any" with an explicit second tag or
           tag range match.</li>
         <li>A single explicit tag match or tag range match (which matches the
         outermost tag).</li>
@@ -281,8 +359,8 @@ module: ietf-if-vlan-encapsulation
       <t>The device MUST NOT allow match configurations at the same level of
         this ordering that can match the same frame, including overlapping
         two-tag or tag-range matches, or one sub-interface matching an outer tag
-        or tag range with an inner tag match of "any" and another sub-interface
-        matching an outer tag match of "any" with the same inner tag or tag
+        or tag range with a second tag match of "any" and another sub-interface
+        matching an outer tag match of "any" with the same second tag or tag
         range.</t>
       <t>The "match-exact-tags" leaf does not affect this precedence ordering.
          Instead, "match-exact-tags" is used to indicate whether the
@@ -311,7 +389,12 @@ module: ietf-if-vlan-encapsulation
         to implement some forwarding models (such as E-Tree).</t>
       <t>The data model also allows a flexible encapsulation and rewrite to be
         configured directly on an Ethernet or Link Aggregation Group (LAG) interface without configuring
-        separate child sub-interfaces.  Egress frames MUST conform to the encapsulation.</t>
+        separate child sub-interfaces.</t>
+      <t>Egress frames should match the configured encapsulation. An
+        implementation may police egress frames against that encapsulation.
+        Frames discarded by this policing are counted by the
+        <tt>out-discard-invalid-encaps</tt> counter, if supported, as defined in
+        <xref target="I-D.ietf-netmod-intf-ext-yang"/>.</t>
       <t>The YANG data model is designed to allow extensions that add match
         and rewrite criteria for the layer 2 header,
         such as matching on the source or destination Media Access Control (MAC)
