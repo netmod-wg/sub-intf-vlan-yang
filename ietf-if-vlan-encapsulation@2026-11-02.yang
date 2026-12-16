@@ -96,9 +96,8 @@ module ietf-if-vlan-encapsulation {
            sub-interface/interface are processed on that
            sub-interface/interface.
 
-           Frames that do not match any sub-interface are processed
-           directly on the parent interface, if it is associated with
-           a forwarding instance, otherwise they are dropped.
+           See Section 4.1 of RFC BBBB for fallback to the parent
+           interface when no sub-interface matches.
 
            Where supported, ingress encapsulation discards are
            reported by the 'in-discard-unknown-encaps' counter

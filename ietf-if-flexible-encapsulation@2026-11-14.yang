@@ -302,19 +302,15 @@ module ietf-if-flexible-encapsulation {
              sub-interface/interface are processed on that
              sub-interface/interface.
 
-             Frames that do not match any sub-interface are processed
-             directly on the parent interface, if it is associated
-             with a forwarding instance, otherwise they are dropped.
+             Parent interface fallback and match precedence are
+             specified in Section 4.1 of RFC BBBB.  For example,
+             matching two VLAN tags in the frame is more specific
+             than matching the outermost VLAN tag, which is more
+             specific than the catch-all 'default' match.
 
              Where supported, ingress encapsulation discards are
              reported by the 'in-discard-unknown-encaps' counter
              defined in RFC AAAA.
-
-             The classification precedence rules for overlapping
-             matches are specified in RFC BBBB.  For example,
-             matching two VLAN tags in the frame is more specific
-             than matching the outermost VLAN tag, which is more
-             specific than the catch-all 'default' match.
 
              Match configurations on sub-interfaces of the same
              parent must not make frame classification ambiguous.";
@@ -391,8 +387,9 @@ module ietf-if-flexible-encapsulation {
              This is useful when the encapsulation matches a VLAN
              range or 'any', and the source VLAN IDs are ambiguous.
 
-             For each configured default tag, the tag type and VLAN ID
-             must satisfy the encapsulation match for that position.
+             For each configured default tag, the tag type and VLAN
+             ID must satisfy the encapsulation match for that
+             position.
 
              If no default is configured for a tag, use the lowest
              VLAN ID in its matched list or range.  For a two-tag

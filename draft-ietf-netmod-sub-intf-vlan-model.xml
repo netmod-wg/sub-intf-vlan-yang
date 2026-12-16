@@ -218,6 +218,17 @@
        termination of an 802.1Q VLAN tagged segment to a sub-interface (or
        interface) based L3 service, such as IP.  It allows for termination of
        traffic with one or two 802.1Q VLAN tags.</t>
+      <t>Basic encapsulation matches the exact number of VLAN tags, their
+        types, and their VLAN IDs. An ingress frame is classified to at most
+        one interface or sub-interface. Two sub-interfaces of the same parent
+        can use the same outer tag type and VLAN ID when one matches a single
+        tag and the other matches two tags. An ingress frame that matches
+        both configured tags is classified to the sub-interface with the
+        two-tag match.</t>
+      <t>See <xref target="ingress-classification"/> for the shared precedence
+        and ambiguity rules, including when one sub-interface uses
+        <tt>dot1q-vlan</tt> and another sub-interface of the same parent uses
+        flexible encapsulation.</t>
       <t>The L3 service is configured via a separate YANG data model,
        e.g., <xref target="RFC8344" format="default"/>.  A short example of configuring
        802.1Q VLAN sub-interfaces with IP using YANG is provided in <xref target="example1" format="default"/>.</t>
@@ -237,7 +248,7 @@ module: ietf-if-vlan-encapsulation
              +--rw vlan-id     vlanid
           ]]></artwork>
     </section>
-    <section numbered="true" toc="default">
+    <section anchor="flexible-encapsulation" numbered="true" toc="default">
       <name>Interface Flexible Encapsulation</name>
       <t>The ietf-if-flexible-encapsulation YANG module is designed to allow for
         the flexible provisioning of layer 2 services. It provides the
@@ -249,6 +260,14 @@ module: ietf-if-vlan-encapsulation
         forwarding code for further handling.  The forwarding instance, e.g.,
         L2VPN, VPLS, etc., is configured using a separate YANG data model
         defined elsewhere.</t>
+      <t>The data model also allows a flexible encapsulation and rewrite to be
+        configured directly on an Ethernet or Link Aggregation Group (LAG) interface without configuring
+        separate child sub-interfaces.</t>
+      <t>The data model provides a binding that defines how services are
+         bound to an interface or sub-interface providing a mechanism to pass
+         traffic to/from interface/sub-interface to a service. </t>
+      <t>A short example of configuring 802.1Q VLAN sub-interfaces with L2VPN
+        using YANG is provided in <xref target="example2" format="default"/>.</t>
       <t><xref target="frame-single-tag"/> and <xref target="frame-two-tags"/>
         show the fields of Ethernet frames with one and two IEEE 802.1Q VLAN
         tags, respectively. In both cases, the tags follow the source MAC
@@ -339,86 +358,105 @@ module: ietf-if-vlan-encapsulation
         identifier of up to two tags. The <tt>outer-tag</tt> node refers to the
         first (outermost) VLAN tag. If a second tag is present, the
         <tt>second-tag</tt> node refers to the tag immediately following it.</t>
-      <t>For flexible matching, the device MUST NOT allow match configurations
-        on different sub-interfaces that give rise to ambiguous classification of
-        ingress traffic to different sub-interfaces.  Where more than one
-        sub-interface match could apply, frames MUST be classified using the
-        following order, from most specific to least
-        specific:</t>
-      <ol spacing="normal" type="1">
-        <li>Two explicit tag matches or tag range matches.</li>
-        <li>An explicit outer tag or tag range match with a second tag match of
-          "any", or an outer tag match of "any" with an explicit second tag or
-          tag range match.</li>
-        <li>A single explicit tag match or tag range match (which matches the
-        outermost tag).</li>
-        <li>A two-tag match with both VLAN identifiers set to "any".</li>
-        <li>A match on the outer tag only, with its VLAN identifier set to
-          "any".</li>
-        <li>Priority tagged.</li>
-        <li>Untagged.</li>
-        <li>Default.</li>
-      </ol>
-      <t>A device MUST NOT accept two match configurations at the same
-        precedence level on different sub-interfaces of the same parent if
-        both configurations can match the same frame.</t>
-      <t>For example, suppose one sub-interface matches outer S-VLAN 100 with
-        any second C-VLAN, and another matches any outer S-VLAN with second
-        C-VLAN 200. Both rules have the same precedence and match a frame with
-        outer S-VLAN 100 and second C-VLAN 200. The device therefore rejects
-        that combination.</t>
-      <t>When a server rejects a configuration for this reason, it is helpful
-        for the error message to identify the conflicting sub-interfaces and
-        explain which match criteria overlap.</t>
-      <t>The "match-exact-tags" leaf does not affect this precedence ordering.
-         Instead, "match-exact-tags" is used to indicate whether the
-         classification should be strict in the number of 802.1Q VLAN tags on the
-         frame, or allow frames that have additional 802.1Q VLAN tags.  In the
-         case that additional 802.1Q VLAN tags are allowed, the additional tags
-         are treated as part of the opaque payload
-         of the frame, and have no bearing on any other operations.</t>
-      <t>If other YANG modules augment the ietf-if-flexible-encapsulation
-        YANG module with additional matching capabilities, they MUST specify
-        how their precedence ordering refines the
-        classification rules above, and they MUST NOT change the precedence
-        ordering for S-VLAN or C-VLAN tag matches defined in this document.</t>
-      <t>The ietf-if-flexible-encapsulation YANG module supports flexible
-        rewrites of the layer 2 frame header as data frames are processed on
-        the interface. It defines a set of
-        standard tag manipulations that allow for the insertion, removal, or
-        rewrite of one or two 802.1Q VLAN tags. The expectation is that tag
-        manipulations are generally implemented in a symmetrical fashion between
-        the ingress and egress direction of the same interface.
-        I.e., if a particular manipulation is performed on ingress traffic on an
-        interface then the equivalent reverse manipulation is always performed on
-        egress traffic out of the same interface, so that ingress/egress traffic
-        on the same interface is always encapsulated on the wire in the same way.  However,
-        the data model also allows asymmetrical rewrites, which may be required
-        to implement some forwarding models (such as E-Tree
-        <xref target="RFC7387"/>).</t>
-      <t>The data model also allows a flexible encapsulation and rewrite to be
-        configured directly on an Ethernet or Link Aggregation Group (LAG) interface without configuring
-        separate child sub-interfaces.</t>
-      <t>Egress frames should match the configured encapsulation. An
-        implementation may police egress frames against that encapsulation.
-        Frames discarded by this policing are counted by the
-        <tt>out-discard-invalid-encaps</tt> counter, if supported, as defined in
-        <xref target="I-D.ietf-netmod-intf-ext-yang"/>.</t>
-      <t>The YANG data model is designed to allow extensions that add match
-        and rewrite criteria for the layer 2 header,
-        such as matching on the source or destination Media Access Control (MAC)
-        address, Priority Code Point (PCP), or Drop Eligibility Indicator (DEI)
-        fields in the 802.1Q tags, or the EtherType of the frame payload.
-        Rewrites can also be extended to allow for modification of other fields
-        within the layer 2 frame header.</t>
-      <t>In summary, the data model provides a binding that defines how services are
-         bound to an interface or sub-interface providing a mechanism to pass
-         traffic to/from interface/sub-interface to a service. </t>
-      <t>A short example of configuring 802.1Q VLAN sub-interfaces with L2VPN
-        using YANG is provided in <xref target="example2" format="default"/>.</t>
-      <t keepWithNext="true">The "ietf-if-flexible-encapsulation" YANG module
-         has the following structure:</t>
-      <artwork name="" type="" align="left" alt=""><![CDATA[
+      <section anchor="ingress-classification" numbered="true" toc="default">
+        <name>Ingress Frame Classification and Precedence</name>
+        <t>The following precedence and ambiguity rules apply to both
+          <tt>dot1q-vlan</tt> and flexible encapsulation matches on sub-interfaces
+          of the same parent. A <tt>dot1q-vlan</tt> match is equivalent to a
+          flexible match with the same tag types and VLAN IDs and with
+          <tt>match-exact-tags</tt> set.</t>
+        <t>Where more than one sub-interface match could apply, frames MUST be
+          classified using the following order, from most specific to least
+          specific:</t>
+        <ol spacing="normal" type="1">
+          <li>Two explicit tag matches or tag range matches.</li>
+          <li>An explicit outer tag or tag range match with a second tag match of
+            "any", or an outer tag match of "any" with an explicit second tag or
+            tag range match.</li>
+          <li>A single explicit tag match or tag range match (which matches the
+          outermost tag).</li>
+          <li>A two-tag match with both VLAN identifiers set to "any".</li>
+          <li>A match on the outer tag only, with its VLAN identifier set to
+            "any".</li>
+          <li>Priority tagged.</li>
+          <li>Untagged.</li>
+          <li>Default.</li>
+        </ol>
+        <t>A device MUST NOT accept two match configurations at the same
+          precedence level on different sub-interfaces of the same parent if
+          both configurations can match the same frame.</t>
+        <t>For example, suppose one sub-interface matches outer S-VLAN 100 with
+          any second C-VLAN, and another matches any outer S-VLAN with second
+          C-VLAN 200. Both rules have the same precedence and match a frame with
+          outer S-VLAN 100 and second C-VLAN 200. The device therefore rejects
+          that combination.</t>
+        <t>When a server rejects a configuration for this reason, it is helpful
+          for the error message to identify the conflicting sub-interfaces and
+          explain which match criteria overlap.</t>
+        <t>The "match-exact-tags" leaf does not affect this precedence ordering.
+           Instead, "match-exact-tags" is used to indicate whether the
+           classification should be strict in the number of 802.1Q VLAN tags on the
+           frame, or allow frames that have additional 802.1Q VLAN tags.  In the
+           case that additional 802.1Q VLAN tags are allowed, the additional tags
+           are treated as part of the opaque payload
+           of the frame, and have no bearing on any other operations.</t>
+        <t>If other YANG modules augment the ietf-if-flexible-encapsulation
+          YANG module with additional matching capabilities, they MUST specify
+          how their precedence ordering refines the
+          classification rules above, and they MUST NOT change the precedence
+          ordering for S-VLAN or C-VLAN tag matches defined in this document.</t>
+        <t>If a frame matches no child sub-interface, it is processed on the
+          receiving parent interface if that interface is associated with a
+          forwarding instance and its encapsulation allows the frame, either
+          by implicit default or by an explicit match configuration.
+          Otherwise, the frame is dropped.
+          Where supported, the <tt>in-discard-unknown-encaps</tt> counter is
+          incremented for ingress encapsulation discards as defined in
+          <xref target="I-D.ietf-netmod-intf-ext-yang"/>.</t>
+      </section>
+      <section anchor="egress-frames" numbered="true" toc="default">
+        <name>Egress Frames</name>
+        <t>Egress frames should match the configured encapsulation. An
+          implementation may police egress frames against that encapsulation.
+          Frames discarded by this policing are counted by the
+          <tt>out-discard-invalid-encaps</tt> counter, if supported, as defined in
+          <xref target="I-D.ietf-netmod-intf-ext-yang"/>.</t>
+      </section>
+      <section anchor="tag-rewriting" numbered="true" toc="default">
+        <name>Tag Rewriting</name>
+        <t>The ietf-if-flexible-encapsulation YANG module supports flexible
+          rewrites of the layer 2 frame header as data frames are processed on
+          the interface. It defines a set of
+          standard tag manipulations that allow for the insertion, removal, or
+          rewrite of one or two 802.1Q VLAN tags. The expectation is that tag
+          manipulations are generally implemented in a symmetrical fashion between
+          the ingress and egress direction of the same interface.
+          I.e., if a particular manipulation is performed on ingress traffic on an
+          interface then the equivalent reverse manipulation is always performed on
+          egress traffic out of the same interface, so that ingress/egress traffic
+          on the same interface is always encapsulated on the wire in the same way.  However,
+          the data model also allows asymmetrical rewrites, which may be required
+          to implement some forwarding models (such as E-Tree
+          <xref target="RFC7387"/>).</t>
+      </section>
+      <section anchor="future-extensions" numbered="true" toc="default">
+        <name>Future Extensions</name>
+        <t>The YANG data model is designed to allow extensions that add match
+          and rewrite criteria for the layer 2 header,
+          such as matching on the source or destination Media Access Control (MAC)
+          address, Priority Code Point (PCP), or Drop Eligibility Indicator (DEI)
+          fields in the 802.1Q tags, or the EtherType of the frame payload.
+          Rewrites can also be extended to allow for modification of other fields
+          within the layer 2 frame header.</t>
+        <t>See <xref target="ingress-classification"/> for the precedence
+          requirements that apply when a YANG module adds matching
+          capabilities.</t>
+      </section>
+      <section anchor="flexible-yang-tree" numbered="true" toc="default">
+        <name>YANG Tree Diagram</name>
+        <t keepWithNext="true">The "ietf-if-flexible-encapsulation" YANG module
+           has the following structure:</t>
+        <artwork name="" type="" align="left" alt=""><![CDATA[
 module: ietf-if-flexible-encapsulation
 
   augment /if:interfaces/if:interface/if-ext:encapsulation
@@ -485,6 +523,7 @@ module: ietf-if-flexible-encapsulation
                 +--rw tag-type    dot1q-tag-type
                 +--rw vlan-id     vlanid
           ]]></artwork>
+      </section>
     </section>
     <section numbered="true" toc="default">
       <name>VLAN Encapsulation YANG Module</name>
@@ -591,9 +630,8 @@ module ietf-if-vlan-encapsulation {
            sub-interface/interface are processed on that
            sub-interface/interface.
 
-           Frames that do not match any sub-interface are processed
-           directly on the parent interface, if it is associated with
-           a forwarding instance, otherwise they are dropped.
+           See Section 4.1 of RFC BBBB for fallback to the parent
+           interface when no sub-interface matches.
 
            Where supported, ingress encapsulation discards are
            reported by the 'in-discard-unknown-encaps' counter
@@ -951,19 +989,15 @@ module ietf-if-flexible-encapsulation {
              sub-interface/interface are processed on that
              sub-interface/interface.
 
-             Frames that do not match any sub-interface are processed
-             directly on the parent interface, if it is associated
-             with a forwarding instance, otherwise they are dropped.
+             Parent interface fallback and match precedence are
+             specified in Section 4.1 of RFC BBBB.  For example,
+             matching two VLAN tags in the frame is more specific
+             than matching the outermost VLAN tag, which is more
+             specific than the catch-all 'default' match.
 
              Where supported, ingress encapsulation discards are
              reported by the 'in-discard-unknown-encaps' counter
              defined in RFC AAAA.
-
-             The classification precedence rules for overlapping
-             matches are specified in RFC BBBB.  For example,
-             matching two VLAN tags in the frame is more specific
-             than matching the outermost VLAN tag, which is more
-             specific than the catch-all 'default' match.
 
              Match configurations on sub-interfaces of the same
              parent must not make frame classification ambiguous.";
@@ -1040,8 +1074,9 @@ module ietf-if-flexible-encapsulation {
              This is useful when the encapsulation matches a VLAN
              range or 'any', and the source VLAN IDs are ambiguous.
 
-             For each configured default tag, the tag type and VLAN ID
-             must satisfy the encapsulation match for that position.
+             For each configured default tag, the tag type and VLAN
+             ID must satisfy the encapsulation match for that
+             position.
 
              If no default is configured for a tag, use the lowest
              VLAN ID in its matched list or range.  For a two-tag
