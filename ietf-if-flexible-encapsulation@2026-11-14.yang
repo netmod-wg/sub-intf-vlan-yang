@@ -57,13 +57,7 @@ module ietf-if-flexible-encapsulation {
      (https://www.iana.org/assignments/yang-parameters).
 
      This version of this YANG module is part of RFC BBBB; see
-     the RFC itself for full legal notices.
-
-     The key words 'MUST', 'MUST NOT', 'REQUIRED', 'SHALL', 'SHALL
-     NOT', 'SHOULD', 'SHOULD NOT', 'RECOMMENDED', 'NOT RECOMMENDED',
-     'MAY', and 'OPTIONAL' in this document are to be interpreted as
-     described in BCP 14 (RFC 2119) (RFC 8174) when, and only when,
-     they appear in all capitals, as shown here.";
+     the RFC itself for full legal notices.";
 
   revision 2026-11-14 {
     description
@@ -123,7 +117,7 @@ module ietf-if-flexible-encapsulation {
           description
             "Matches Ethernet frames with exactly one 802.1Q
              priority tag, with VID 0 and the specified tag type.
-             The EtherType following the matched tag MUST NOT be
+             The EtherType following the matched tag must not be
              an 802.1Q tag EtherType.";
           leaf tag-type {
             type dot1q-types:dot1q-tag-type;
@@ -260,7 +254,7 @@ module ietf-if-flexible-encapsulation {
          Translate operations are expressed as a combination of tag
          push and pop operations.  For example, translating the outer
          tag is expressed as popping a single tag, and pushing a
-         single tag.  802.1Q tags that are translated SHOULD preserve
+         single tag.  802.1Q tags that are translated should preserve
          the PCP and DEI fields unless a different QoS behavior has
          been specified.";
       uses dot1q-tag-rewrite;
@@ -321,10 +315,11 @@ module ietf-if-flexible-encapsulation {
           description
             "L2 frame rewrite operations.
 
-             Rewrites allows for modifications to the L2 frame header
-             as it transits the interface/sub-interface.  Examples
-             include adding a VLAN tag, removing a VLAN tag, or
-             rewriting the VLAN Id carried in a VLAN tag.";
+             Rewrite operations allow the L2 frame header to be
+             modified as the frame transits the interface or
+             sub-interface.  Examples include adding a VLAN tag,
+             removing a VLAN tag, or rewriting the VLAN ID carried
+             in a VLAN tag.";
           choice direction {
             description
               "Whether the rewrite policy is symmetrical or
@@ -354,8 +349,8 @@ module ietf-if-flexible-encapsulation {
               description
                 "Asymmetrical rewrite.
 
-                 Rewrite operations MAY be specified in only a single
-                 direction, or different rewrite operations MAY be
+                 Rewrite operations may be specified in only a single
+                 direction, or different rewrite operations may be
                  specified in each direction.";
               container ingress {
                 uses flexible-rewrite;

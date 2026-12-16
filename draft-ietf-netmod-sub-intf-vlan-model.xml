@@ -108,7 +108,7 @@
         <xref target="RFC4448" format="default"/> and VPLS <xref target="RFC4761" format="default"/> <xref target="RFC4762" format="default"/>, when configured via appropriate YANG data models <xref target="RFC8344" format="default"/>, to
         interoperate with VLAN tagged traffic received from an IEEE 802.1Q
         compliant bridge.</t>
-      <t>In the case of layer 2 Ethernet services, the flexible
+      <t>In the case of L2 Ethernet services, the flexible
         encapsulation module also supports flexible rewriting of the
         VLAN tags contained in the frame header.</t>
       <t>The device-level VLAN settings defined here can be derived from
@@ -251,11 +251,11 @@ module: ietf-if-vlan-encapsulation
     <section anchor="flexible-encapsulation" numbered="true" toc="default">
       <name>Interface Flexible Encapsulation</name>
       <t>The ietf-if-flexible-encapsulation YANG module is designed to allow for
-        the flexible provisioning of layer 2 services. It provides the
+        the flexible provisioning of L2 services. It provides the
         capability to classify and demultiplex Ethernet/VLAN frames received on
         an Ethernet trunk interface to sub-interfaces based on the fields
-        available in the layer 2 headers.  Once classified to sub-interfaces, it
-        provides the capability to selectively modify fields within the layer 2
+        available in the L2 headers.  Once classified to sub-interfaces, it
+        provides the capability to selectively modify fields within the L2
         frame header before the frame is handed off to the appropriate
         forwarding code for further handling.  The forwarding instance, e.g.,
         L2VPN, VPLS, etc., is configured using a separate YANG data model
@@ -425,7 +425,7 @@ module: ietf-if-vlan-encapsulation
       <section anchor="tag-rewriting" numbered="true" toc="default">
         <name>Tag Rewriting</name>
         <t>The ietf-if-flexible-encapsulation YANG module supports flexible
-          rewrites of the layer 2 frame header as data frames are processed on
+          rewrites of the L2 frame header as data frames are processed on
           the interface. It defines a set of
           standard tag manipulations that allow for the insertion, removal, or
           rewrite of one or two 802.1Q VLAN tags. The expectation is that tag
@@ -442,12 +442,12 @@ module: ietf-if-vlan-encapsulation
       <section anchor="future-extensions" numbered="true" toc="default">
         <name>Future Extensions</name>
         <t>The YANG data model is designed to allow extensions that add match
-          and rewrite criteria for the layer 2 header,
+          and rewrite criteria for the L2 header,
           such as matching on the source or destination Media Access Control (MAC)
           address, Priority Code Point (PCP), or Drop Eligibility Indicator (DEI)
           fields in the 802.1Q tags, or the EtherType of the frame payload.
           Rewrites can also be extended to allow for modification of other fields
-          within the layer 2 frame header.</t>
+          within the L2 frame header.</t>
         <t>See <xref target="ingress-classification"/> for the precedence
           requirements that apply when a YANG module adds matching
           capabilities.</t>
@@ -590,13 +590,7 @@ module ietf-if-vlan-encapsulation {
      (https://www.iana.org/assignments/yang-parameters).
 
      This version of this YANG module is part of RFC BBBB; see
-     the RFC itself for full legal notices.
-
-     The key words 'MUST', 'MUST NOT', 'REQUIRED', 'SHALL', 'SHALL
-     NOT', 'SHOULD', 'SHOULD NOT', 'RECOMMENDED', 'NOT RECOMMENDED',
-     'MAY', and 'OPTIONAL' in this document are to be interpreted as
-     described in BCP 14 (RFC 2119) (RFC 8174) when, and only when,
-     they appear in all capitals, as shown here.";
+     the RFC itself for full legal notices.";
 
   revision 2026-11-02 {
     description
@@ -744,13 +738,7 @@ module ietf-if-flexible-encapsulation {
      (https://www.iana.org/assignments/yang-parameters).
 
      This version of this YANG module is part of RFC BBBB; see
-     the RFC itself for full legal notices.
-
-     The key words 'MUST', 'MUST NOT', 'REQUIRED', 'SHALL', 'SHALL
-     NOT', 'SHOULD', 'SHOULD NOT', 'RECOMMENDED', 'NOT RECOMMENDED',
-     'MAY', and 'OPTIONAL' in this document are to be interpreted as
-     described in BCP 14 (RFC 2119) (RFC 8174) when, and only when,
-     they appear in all capitals, as shown here.";
+     the RFC itself for full legal notices.";
 
   revision 2026-11-14 {
     description
@@ -810,7 +798,7 @@ module ietf-if-flexible-encapsulation {
           description
             "Matches Ethernet frames with exactly one 802.1Q
              priority tag, with VID 0 and the specified tag type.
-             The EtherType following the matched tag MUST NOT be
+             The EtherType following the matched tag must not be
              an 802.1Q tag EtherType.";
           leaf tag-type {
             type dot1q-types:dot1q-tag-type;
@@ -947,7 +935,7 @@ module ietf-if-flexible-encapsulation {
          Translate operations are expressed as a combination of tag
          push and pop operations.  For example, translating the outer
          tag is expressed as popping a single tag, and pushing a
-         single tag.  802.1Q tags that are translated SHOULD preserve
+         single tag.  802.1Q tags that are translated should preserve
          the PCP and DEI fields unless a different QoS behavior has
          been specified.";
       uses dot1q-tag-rewrite;
@@ -1008,10 +996,11 @@ module ietf-if-flexible-encapsulation {
           description
             "L2 frame rewrite operations.
 
-             Rewrites allows for modifications to the L2 frame header
-             as it transits the interface/sub-interface.  Examples
-             include adding a VLAN tag, removing a VLAN tag, or
-             rewriting the VLAN Id carried in a VLAN tag.";
+             Rewrite operations allow the L2 frame header to be
+             modified as the frame transits the interface or
+             sub-interface.  Examples include adding a VLAN tag,
+             removing a VLAN tag, or rewriting the VLAN ID carried
+             in a VLAN tag.";
           choice direction {
             description
               "Whether the rewrite policy is symmetrical or
@@ -1041,8 +1030,8 @@ module ietf-if-flexible-encapsulation {
               description
                 "Asymmetrical rewrite.
 
-                 Rewrite operations MAY be specified in only a single
-                 direction, or different rewrite operations MAY be
+                 Rewrite operations may be specified in only a single
+                 direction, or different rewrite operations may be
                  specified in each direction.";
               container ingress {
                 uses flexible-rewrite;
@@ -1140,7 +1129,7 @@ module ietf-if-flexible-encapsulation {
         supporting L3 forwarding, and a sub-interface being used in
         conjunction with an L2VPN.</t>
       <section anchor="example1" numbered="true" toc="default">
-        <name>Layer 3 sub-interfaces with IPv6</name>
+        <name>L3 sub-interfaces with IPv6</name>
         <t>This example illustrates two layer sub-interfaces, 'eth0.1' and
           'eth0.2', both are child interfaces of the Ethernet interface
           'eth0'.</t>
@@ -1212,8 +1201,8 @@ module ietf-if-flexible-encapsulation {
               ]]></artwork>
       </section>
       <section anchor="example2" numbered="true" toc="default">
-        <name>Layer 2 sub-interfaces with L2VPN</name>
-        <t>This example illustrates a layer 2 sub-interface 'eth0.3'
+        <name>L2 sub-interfaces with L2VPN</name>
+        <t>This example illustrates an L2 sub-interface 'eth0.3'
             configured to match traffic with an S-VLAN tag of 10, and a C-VLAN tag
             of 21; and remove the outer tag (S-VLAN 10) before the traffic is
             passed off to the L2VPN service.</t>
@@ -1469,12 +1458,12 @@ module ietf-if-flexible-encapsulation {
             can be summarized as:
         </t>
         <ul spacing="normal">
-          <li>The model is primarily designed to enable layer 2 and layer 3
+          <li>The model is primarily designed to enable L2 and L3
               services on Ethernet interfaces that can be defined in a very
               flexible way to meet the varied requirements of service
               providers.</li>
           <li>Traffic is classified from an Ethernet-like interface to
-	      sub-interfaces based on fields in the layer 2 header. This is
+	      sub-interfaces based on fields in the L2 header. This is
 	      often based on VLAN Ids contained in the frame, but the model is
 	      extensible to other arbitrary fields in the frame header.</li>
           <li>Sub-interfaces are just a type of if:interface and hence
@@ -1486,13 +1475,13 @@ module ietf-if-flexible-encapsulation {
 	      L3VPN models that reference if:interface.</li>
           <li>In the sub-interface based YANG data model, the
 	      classification of traffic arriving on an interface to a given
-	      sub-interface, based on fields in the layer 2 header, is
+	      sub-interface, based on fields in the L2 header, is
 	      completely independent of how the traffic is forwarded. The
 	      sub-interface can be referenced (via references to if:interface)
 	      by other models that specify how traffic is forwarded; thus
 	      sub-interfaces can support multiple different forwarding
-	      paradigms, including but not limited to: layer 3 (IPv4/IPv6),
-	      layer 2 pseudowires (over MPLS or IP), VPLS instances, EVPN
+	      paradigms, including but not limited to: L3 (IPv4/IPv6),
+	      L2 pseudowires (over MPLS or IP), VPLS instances, EVPN
 	      instance.</li>
           <li>The model is flexible in the scope of the VLAN Identifier
 	      space.  I.e., by default VLAN Ids can be scoped locally to a single
@@ -1524,7 +1513,7 @@ module ietf-if-flexible-encapsulation {
       </section>
       <section numbered="true" toc="default">
         <name>Possible Overlap Between the Two Models</name>
-        <t>Both models can be used for configuring similar basic layer 2
+        <t>Both models can be used for configuring similar basic L2
             forwarding topologies. The 802.1Q bridge data model is
             optimized for configuring Virtual LANs that span across enterprises
             and data centers.</t>
