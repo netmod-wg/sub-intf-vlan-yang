@@ -58,7 +58,7 @@ module ietf-if-vlan-encapsulation {
      This version of this YANG module is part of RFC BBBB; see
      the RFC itself for full legal notices.";
 
-  revision 2026-11-02 {
+  revision 2026-12-17 {
     description
       "Initial version of the module";
     reference

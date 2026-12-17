@@ -531,7 +531,7 @@ module: ietf-if-flexible-encapsulation
        defined in the <xref target="I-D.ietf-netmod-intf-ext-yang" format="default">ietf-if-extensions</xref> YANG module.
        It also contains references to <xref target="RFC8343" format="default"/>,
        <xref target="IANA-IF-TYPE" format="default"/>, and <xref target="IEEE_802.1Q_2022" format="default"/>.</t>
-      <sourcecode name="ietf-if-vlan-encapsulation@2026-11-02.yang" type="yang" markers="true"><![CDATA[
+      <sourcecode name="ietf-if-vlan-encapsulation@2026-12-17.yang" type="yang" markers="true"><![CDATA[
 module ietf-if-vlan-encapsulation {
   yang-version 1.1;
   namespace "urn:ietf:params:xml:ns:yang:ietf-if-vlan-encapsulation";
@@ -592,7 +592,7 @@ module ietf-if-vlan-encapsulation {
      This version of this YANG module is part of RFC BBBB; see
      the RFC itself for full legal notices.";
 
-  revision 2026-11-02 {
+  revision 2026-12-17 {
     description
       "Initial version of the module";
     reference
@@ -678,7 +678,7 @@ module ietf-if-vlan-encapsulation {
        This YANG module also augments the 'interface' list entry
        defined in <xref target="RFC8343" format="default"/>.  It also contains
        references to <xref target="IANA-IF-TYPE" format="default"/> and <xref target="IEEE_802.1Q_2022" format="default"/>.</t>
-      <sourcecode name="ietf-if-flexible-encapsulation@2026-11-14.yang" type="yang" markers="true"><![CDATA[
+      <sourcecode name="ietf-if-flexible-encapsulation@2026-12-17.yang" type="yang" markers="true"><![CDATA[
 module ietf-if-flexible-encapsulation {
   yang-version 1.1;
   namespace
@@ -740,7 +740,7 @@ module ietf-if-flexible-encapsulation {
      This version of this YANG module is part of RFC BBBB; see
      the RFC itself for full legal notices.";
 
-  revision 2026-11-14 {
+  revision 2026-12-17 {
     description
       "Initial version of the module";
     reference

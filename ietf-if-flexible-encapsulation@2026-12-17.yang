@@ -59,7 +59,7 @@ module ietf-if-flexible-encapsulation {
      This version of this YANG module is part of RFC BBBB; see
      the RFC itself for full legal notices.";
 
-  revision 2026-11-14 {
+  revision 2026-12-17 {
     description
       "Initial version of the module";
     reference
