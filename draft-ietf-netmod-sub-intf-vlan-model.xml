@@ -1371,16 +1371,19 @@ module ietf-if-flexible-encapsulation {
     </section>
     <section anchor="Security" numbered="true" toc="default">
       <name>Security Considerations</name>
+      <t>This section is modeled after the template described in Section
+        3.7.1 of <xref target="RFC9907"/>.</t>
       <t>The "ietf-if-flexible-encapsulation" and "ietf-if-vlan-encapsulation"
         YANG modules define data models that are designed to be accessed via
         YANG-based management protocols, such as Network Configuration
         Protocol (NETCONF) <xref target="RFC6241" format="default"/> and
         RESTCONF <xref target="RFC8040" format="default"/>. These YANG-based
-        management protocols (1) MUST use a secure transport layer (e.g.,
-        Secure Shell (SSH) <xref target="RFC4252" format="default"/>, TLS
+        management protocols (1) have to use a secure transport layer (e.g.,
+        SSH <xref target="RFC4253"/>, TLS
         <xref target="RFC9846" format="default"/>, and QUIC
         <xref target="RFC9000" format="default"/>) and (2) have to use mutual
-        authentication.</t>
+        authentication (e.g., for SSH, the SSH Authentication Protocol
+        <xref target="RFC4252"/>).</t>
       <t>The Network Configuration Access Control Model (NACM)
         <xref target="RFC8341" format="default"/> provides the means to
         restrict access for particular NETCONF or RESTCONF users to a
@@ -1430,6 +1433,7 @@ module ietf-if-flexible-encapsulation {
       <references>
         <name>Informative References</name>
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.4252.xml"/>
+	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.4253.xml"/>
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.4448.xml"/>
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.4761.xml"/>
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.4762.xml"/>
@@ -1441,6 +1445,7 @@ module ietf-if-flexible-encapsulation {
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.9835.xml"/>
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.9846.xml"/>
 	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.9000.xml"/>
+	<xi:include href="https://www.rfc-editor.org/refs/bibxml/reference.RFC.9907.xml"/>
       </references>
     </references>
     <section anchor="comparison" numbered="true" toc="default">
